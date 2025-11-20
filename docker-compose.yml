@@ -1,0 +1,29 @@
+services:
+  app:
+    container_name: ip_api_container
+    restart: unless-stopped
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8081:8081"
+    environment:
+      CONFIG_PATH: /app/config/.env
+    depends_on:
+      redis:
+        condition: service_healthy
+  
+  redis:    
+    image: redis:latest
+    restart: unless-stopped
+    container_name: redis_container
+    ports:
+      - "6379:6379"
+    environment:
+      - REDIS_PASSWORD=redis_pass
+    healthcheck:
+      test: ["CMD", "redis-cli", "--raw", "incr", "ping"]
+      interval: 1s
+      timeout: 3s
+      retries: 5
+    command: redis-server --requirepass redis_pass --appendonly yes
